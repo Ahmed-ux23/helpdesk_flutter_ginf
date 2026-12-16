@@ -168,4 +168,23 @@ class HelpdeskProvider extends ChangeNotifier {
     notifyListeners();
     return null;
   }
+  // Amélioration facultative 1 : Filtrer les tickets par technicien
+  List<Ticket> getTicketsByTechnician(String technicianId) {
+    return _tickets.where((t) => t.technicianId == technicianId).toList();
+  }
+
+  // Amélioration facultative 2 : Calculer le délai de résolution
+  String getResolutionDuration(Ticket ticket) {
+    if (ticket.status != TicketStatus.cloture || ticket.closedAt == null) {
+      return 'En cours';
+    }
+    final duration = ticket.closedAt!.difference(ticket.createdAt);
+    if (duration.inDays >= 1) {
+      return '${duration.inDays}j${duration.inHours % 24}h';
+    }
+    if (duration.inHours >= 1) {
+      return '${duration.inHours}h${duration.inMinutes % 60}min';
+    }
+    return '${duration.inMinutes} min';
+  }
 }
