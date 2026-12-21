@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:helpdesk_app/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 import 'providers/helpdesk_provider.dart';
 import 'screens/home_screen.dart';
@@ -24,10 +25,7 @@ class HelpDeskApp extends StatelessWidget {
     return MaterialApp(
       title: 'HelpDesk ENIAD',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.indigo,
-      ),
+      theme: AppTheme.lightTheme,
       initialRoute: '/',
       routes: {
         '/': (context) => const HomeScreen(),
