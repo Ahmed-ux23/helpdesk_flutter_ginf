@@ -1,4 +1,4 @@
-import '../models/tHechnician.dart';
+import '../models/thechnician.dart';
 import '../models/ticket.dart';
 import '../models/intervention.dart';
 

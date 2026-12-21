@@ -13,7 +13,7 @@ class HelpdeskProvider extends ChangeNotifier {
   List<Ticket> get allTickets => List.unmodifiable(_tickets);
   List<Technician> get technicians => List.unmodifiable(_technicians);
 
-  // Getters compteurs (pour Membre 2 - Accueil)
+  // Getters compteurs (pour Membre 1 - Accueil)
   int get openCount => _tickets.where((t) => t.status == TicketStatus.ouvert).length;
   int get inProgressCount => _tickets
       .where((t) => t.status == TicketStatus.affecte || t.status == TicketStatus.enCours)
