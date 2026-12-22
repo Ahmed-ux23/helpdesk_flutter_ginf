@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../models/intervention.dart';
 import '../models/ticket.dart';
 import '../providers/helpdesk_provider.dart';
+import '../theme/app_theme.dart';
+import '../widgets/status_badge.dart';
 
 class InterventionScreen extends StatefulWidget {
   const InterventionScreen({super.key});
@@ -40,7 +42,7 @@ class _InterventionScreenState extends State<InterventionScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? Colors.red.shade700 : Colors.green.shade700,
+        backgroundColor: isError ? Colors.red.shade700 : AppTheme.statusClosed,
       ),
     );
   }
@@ -80,7 +82,7 @@ class _InterventionScreenState extends State<InterventionScreen> {
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Annuler'),
           ),
-          FilledButton(
+          ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Clôturer'),
           ),
@@ -149,19 +151,19 @@ class _InterventionScreenState extends State<InterventionScreen> {
               margin: const EdgeInsets.only(bottom: 16),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.amber.shade100,
+                color: AppTheme.statusAssigned.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.amber.shade700),
+                border: Border.all(color: AppTheme.statusAssigned),
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.warning_amber_rounded, color: Colors.brown),
+                  Icon(Icons.warning_amber_rounded, color: AppTheme.textDark),
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Aucun technicien affecté : l’ajout d’intervention et la clôture sont bloqués.',
                       style: TextStyle(
-                        color: Colors.brown,
+                        color: AppTheme.textDark,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -214,7 +216,7 @@ class _InterventionScreenState extends State<InterventionScreen> {
                         ),
                   ),
                 ),
-                Chip(label: Text(ticket.status.label)),
+                StatusBadge(status: ticket.status),
               ],
             ),
             const SizedBox(height: 8),
@@ -259,7 +261,6 @@ class _InterventionScreenState extends State<InterventionScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Compte rendu / action effectuée',
                   hintText: 'Ex. Redémarrage du routeur, vérification des droits...',
-                  border: OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -271,7 +272,7 @@ class _InterventionScreenState extends State<InterventionScreen> {
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton.icon(
+                child: ElevatedButton.icon(
                   onPressed: canAddIntervention
                       ? () => _handleAddIntervention(provider, ticket)
                       : null,
@@ -368,7 +369,6 @@ class _InterventionScreenState extends State<InterventionScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Commentaire de résolution (obligatoire)',
                   hintText: 'Décrivez la solution finale appliquée...',
-                  border: OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -380,7 +380,7 @@ class _InterventionScreenState extends State<InterventionScreen> {
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton.tonalIcon(
+                child: OutlinedButton.icon(
                   onPressed: canClose
                       ? () => _handleCloseTicket(provider, ticket)
                       : null,
