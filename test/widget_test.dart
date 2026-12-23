@@ -12,6 +12,6 @@ void main() {
       ),
     );
 
-    expect(find.text('HelpDesk - Accueil'), findsOneWidget);
+    expect(find.text('HelpDesk ENIAD'), findsOneWidget);
   });
 }
