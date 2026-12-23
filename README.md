@@ -1,53 +1,134 @@
-# Mini-projet 04 : Application HelpDesk (Flutter)
+# HelpDesk ENIAD
 
-**Établissement :** ENIAD Berkane — Filière GINF (2026-2027)  
-**Module :** Développement mobile multiplateforme  
-**Encadrant :** Pr. Mohamed Boudchiche
+Application mobile et web de gestion de tickets de support informatique (HelpDesk), développée avec **Flutter** et **Provider** dans le cadre de la filière Génie Informatique (GINF2) à l'ENIAD Berkane (2026–2027).
 
----
-
-## 1. Présentation du projet
-
-Application mobile Flutter de gestion d'assistance informatique (**HelpDesk**) fonctionnant entièrement en mémoire locale. Elle permet aux utilisateurs de déclarer des incidents (ex. panne réseau) et aux techniciens de prendre en charge, suivre et clôturer les interventions jusqu'à résolution.
-
-### Fonctionnalités principales (MVP)
-- **Tableau de bord (Accueil) :** Compteurs dynamiques des tickets ouverts, en cours et clôturés.
-- **Liste interactive & Filtres :** Filtrage des tickets par statut, priorité ou catégorie avec gestion des listes vides.
-- **Création & Modification :** Formulaire avec validation des champs obligatoires.
-- **Cycle de vie & Interventions :** Affectation d'un technicien, ajout d'interventions horodatées et clôture avec commentaire de résolution.
-- **Amélioration facultative :** Calcul automatique du délai de résolution (`createdAt` $\rightarrow$ `closedAt`) et filtrage des tickets par technicien.
+Elle permet de suivre le cycle de vie complet d'un ticket : tableau de bord KPI, liste avec filtres, création, consultation des détails, ajout d'interventions horodatées et clôture.
 
 ---
 
-## 2. Règles métier implémentées
+## Maquettes Figma
 
-1. **Cycle de vie strict :** `Ouvert` $\rightarrow$ `Affecté` $\rightarrow$ `En cours` $\rightarrow$ `Clôturé`.
-2. **Sujet obligatoire :** Toute création ou modification d'un ticket sans sujet est refusée.
-3. **Technicien obligatoire :** Un ticket ne peut pas passer en traitement (`En cours`) ni recevoir d'intervention sans qu'un technicien ne soit affecté.
-4. **Commentaire de clôture obligatoire :** La clôture d'un ticket exige un commentaire de résolution, automatiquement enregistré dans l'historique des interventions.
-5. **Réactivité :** L'état partagé est centralisé via `Provider` (`ChangeNotifier`), garantissant la mise à jour instantanée des écrans et compteurs.
+* [HelpDesk ENIAD — Maquettes Figma](https://www.figma.com/design/StDnUiyT3lPLGRE3HLLFRq/HelpDesk-ENIAD---Maquettes?node-id=0-1&t=yNSAZ5xQoMEicx9F-1)
 
 ---
 
-## 3. Architecture du projet
+## Fonctionnalités
+
+* **Tableau de bord (`HomeScreen`)** : vue d'ensemble avec compteurs KPI (tickets ouverts, en cours, clôturés) et accès rapides vers la liste et la création de tickets.
+* **Liste des tickets (`TicketsListScreen`)** : affichage sous forme de cartes réutilisables (`TicketCard`) avec filtrage dynamique par **statut**, **priorité** et **catégorie**.
+* **Détail d'un ticket (`TicketDetailScreen`)** : consultation complète des informations du ticket, gestion et accès direct à l'historique des interventions.
+* **Interventions & clôture (`InterventionScreen`)** : ajout d'interventions horodatées (bloqué si aucun technicien n'est affecté), historique chronologique et clôture avec commentaire de résolution obligatoire.
+* **Formulaire de création (`TicketFormScreen`)** : création d'un nouveau ticket *(en cours d'intégration)*.
+* **Design System centralisé (`AppTheme`)** : palette homogène Deep Indigo (`#4F46E5`) / Slate (`#0F172A`) / fond clair (`#F8FAFC`), cartes blanches plates avec bordure (`#E2E8F0`) et badges réutilisables (`StatusBadge`, `PriorityBadge`).
+
+---
+
+## Navigation & Routes
+
+La navigation repose sur des routes nommées centralisées dans `lib/main.dart` :
+
+| Route | Écran | Rôle |
+| :--- | :--- | :--- |
+| `/` | `HomeScreen` | Page d'accueil et KPI |
+| `/tickets` | `TicketsListScreen` | Liste des tickets et filtres |
+| `/ticket-form` | `TicketFormScreen` | Formulaire de création d'un ticket |
+| `/ticket-detail` | `TicketDetailScreen` | Détail d'un ticket *(argument : `ticket.id`)* |
+| `/interventions` | `InterventionScreen` | Historique et ajout d'interventions *(argument : `ticket.id`)* |
+
+**Parcours utilisateur :**  
+`Accueil (/)` → `Liste (/tickets)` → `Détail (/ticket-detail)` → `Interventions (/interventions)`  
+*(avec accès rapide vers `/ticket-form` depuis l'Accueil et la Liste).*
+
+---
+
+## Architecture du projet
 
 ```text
-lib/
-├── main.dart                         # Point d'entrée, thème Material 3, Provider et routes nommées
-├── models/
-│   ├── ticket.dart                   # Modèle Ticket + enums (Category, Priority, Status)
-│   ├── intervention.dart             # Modèle Intervention (trace horodatée)
-│   └── technician.dart               # Modèle Technician
-├── data/
-│   └── mock_data.dart                # Jeu de données initial (techniciens, tickets, interventions)
-├── providers/
-│   └── helpdesk_provider.dart        # État centralisé et règles métier bloquantes
-├── screens/
-│   ├── home_screen.dart              # Écran d'accueil et statistiques
-│   ├── tickets_list_screen.dart      # Liste interactive avec filtres
-│   ├── ticket_form_screen.dart       # Formulaire de création / édition
-│   ├── ticket_detail_screen.dart     # Détail du ticket et affectation
-│   └── intervention_screen.dart      # Saisie d'intervention, historique et clôture
-└── widgets/
-    ├── status_badge.dart             # Badge visuel de statut
-    └── ticket_card.dart              # Carte réutilisable d'un ticket
+helpdesk_app/
+├── lib/
+│   ├── data/
+│   │   └── mock_data.dart            # Données simulées (tickets, techniciens, interventions)
+│   ├── models/
+│   │   ├── intervention.dart         # Modèle Intervention
+│   │   ├── thechnician.dart          # Modèle Technicien
+│   │   └── ticket.dart               # Modèle Ticket, statuts, priorités et catégories
+│   ├── providers/
+│   │   └── helpdesk_provider.dart    # Gestion d'état centralisée (ChangeNotifier)
+│   ├── screens/
+│   │   ├── home_screen.dart          # Tableau de bord (/)
+│   │   ├── intervention_screen.dart  # Interventions et clôture (/interventions)
+│   │   ├── ticket_detail_screen.dart # Détail d'un ticket (/ticket-detail)
+│   │   ├── ticket_form_screen.dart   # Formulaire nouveau ticket (/ticket-form)
+│   │   └── tickets_list_screen.dart  # Liste et filtres (/tickets)
+│   ├── theme/
+│   │   └── app_theme.dart            # Thème global Material et palette de couleurs
+│   ├── widgets/
+│   │   ├── status_badge.dart         # Badges StatusBadge et PriorityBadge
+│   │   └── ticket_card.dart          # Carte ticket réutilisable
+│   └── main.dart                     # Point d'entrée, Provider et routes nommées
+├── pubspec.yaml                      # Dépendances Flutter
+└── README.md
+```
+
+---
+
+## Technologies & Packages
+
+* **Flutter** & **Dart**
+* **Provider** (`ChangeNotifierProvider`) pour la gestion d'état globale
+* **Material Design** avec thème personnalisé (`AppTheme.lightTheme`)
+
+---
+
+## Installation et exécution
+
+1. **Cloner le dépôt :**
+   ```bash
+   git clone [https://github.com/Ahmed-ux23/helpdesk_flutter_ginf.git](https://github.com/Ahmed-ux23/helpdesk_flutter_ginf.git)
+   cd helpdesk_flutter_ginf
+   ```
+
+2. **Installer les dépendances :**
+   ```bash
+   flutter pub get
+   ```
+
+3. **Vérifier le code :**
+   ```bash
+   flutter analyze
+   ```
+
+4. **Lancer l'application :**
+   ```bash
+   flutter run -d edge
+   ```
+   *(Ou remplacez `edge` par `chrome`, un émulateur Android ou un appareil physique.)*
+
+---
+
+## Répartition de l'équipe
+
+| Membre | Rôle / Module | Fichiers principaux |
+| :--- | :--- | :--- |
+| **Ahmed Derouich** (Membre 1) | Accueil, navigation & Design System | `main.dart`, `app_theme.dart`, `status_badge.dart`, `home_screen.dart` |
+| **Fatima Zahra Chadid** (Membre 2) | Liste des tickets & filtres | `tickets_list_screen.dart`, `ticket_card.dart` |
+| **Lina Zaazaa** (Membre 3) | Formulaire de création de ticket | `ticket_form_screen.dart` |
+| **Brahim Guechati** (Membre 4) | Détail d'un ticket | `ticket_detail_screen.dart` |
+| **Nada Chergui** (Membre 5) | Interventions & clôture de ticket | `intervention_screen.dart` |
+
+---
+
+## Workflow Git de l'équipe
+
+Chaque fonctionnalité est développée sur une branche dédiée puis intégrée dans `main` via une **Pull Request** :
+
+```bash
+git checkout main
+git pull origin main
+git checkout -b feat/nom-de-la-fonctionnalite
+# ... modifications ...
+flutter analyze
+git add .
+git commit -m "feat: description courte"
+git push -u origin feat/nom-de-la-fonctionnalite
+```
