@@ -18,7 +18,7 @@ Elle permet de suivre le cycle de vie complet d'un ticket : tableau de bord KPI,
 * **Liste des tickets (`TicketsListScreen`)** : affichage sous forme de cartes réutilisables (`TicketCard`) avec filtrage dynamique par **statut**, **priorité** et **catégorie**.
 * **Détail d'un ticket (`TicketDetailScreen`)** : consultation complète des informations du ticket, gestion et accès direct à l'historique des interventions.
 * **Interventions & clôture (`InterventionScreen`)** : ajout d'interventions horodatées (bloqué si aucun technicien n'est affecté), historique chronologique et clôture avec commentaire de résolution obligatoire.
-* **Formulaire de création (`TicketFormScreen`)** : création d'un nouveau ticket *(en cours d'intégration)*.
+* **Formulaire de création (`TicketFormScreen`)** : création d'un nouveau ticket .
 * **Design System centralisé (`AppTheme`)** : palette homogène Deep Indigo (`#4F46E5`) / Slate (`#0F172A`) / fond clair (`#F8FAFC`), cartes blanches plates avec bordure (`#E2E8F0`) et badges réutilisables (`StatusBadge`, `PriorityBadge`).
 
 ---
