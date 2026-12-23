@@ -314,7 +314,7 @@ class _InterventionScreenState extends State<InterventionScreen> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: interventions.length,
-                separatorBuilder: (_, __) => const Divider(height: 16),
+                separatorBuilder: (_, _) => const Divider(height: 16),
                 itemBuilder: (context, index) {
                   final item = interventions[index];
                   final isClosure = item.comment.startsWith('[CLÔTURE]');
